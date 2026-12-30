@@ -3,6 +3,16 @@ set -euo pipefail
 cd "$(dirname "$0")"
 src="$PWD"
 export CARGO_TARGET_DIR="$src/target"
+# Rust panic locations in distributed binaries should not expose build paths.
+if [[ -z ${CARGO_ENCODED_RUSTFLAGS:-} ]]; then
+    CARGO_ENCODED_RUSTFLAGS=${RUSTFLAGS:-}
+    CARGO_ENCODED_RUSTFLAGS=${CARGO_ENCODED_RUSTFLAGS// /$'\x1f'}
+fi
+for prefix in "${HOME:-}=~" "$(dirname "$src")=chotu-tts-rs"; do
+    [[ $prefix != =* ]] || continue
+    CARGO_ENCODED_RUSTFLAGS+="${CARGO_ENCODED_RUSTFLAGS:+$'\x1f'}--remap-path-prefix=$prefix"
+done
+export CARGO_ENCODED_RUSTFLAGS
 out="$src/../target/mobile"
 dist="$out/dist"
 mkdir -p "$dist"
@@ -91,6 +101,7 @@ case "${1:-all}" in
     prepare) prepare ;;
     android) prepare; android_lib ;;
     ios) prepare; ios_lib ;;
+    flutter) prepare; android_lib; ios_lib; ./package_flutter.sh ;;
     all) prepare; android_lib; ios_lib ;;
-    *) echo "usage: $0 [prepare|android|ios|all]" >&2; exit 2 ;;
+    *) echo "usage: $0 [prepare|android|ios|flutter|all]" >&2; exit 2 ;;
 esac

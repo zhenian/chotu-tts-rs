@@ -1,0 +1,25 @@
+name: chotu_tts
+description: Offline Chinese and English speech synthesis and playback for Android and iOS.
+version: 0.1.2
+publish_to: none
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+  flutter: '>=3.22.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.chotu.tts.flutter
+        pluginClass: ChotuTtsPlugin
+      ios:
+        pluginClass: ChotuTtsPlugin

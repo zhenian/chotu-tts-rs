@@ -68,6 +68,10 @@ NSURL *output = [cacheDir URLByAppendingPathComponent:@"paragraph.wav"];
 
 保留实例引用以便调用 `[engine cancel]` 和 `[engine close]`。PCM 回调运行在合成队列，完成回调在主队列。
 
+## Flutter
+
+执行 `mobile/build.sh flutter` 构建双端库并组装 Flutter 插件。已有原生构建产物时可单独运行 `mobile/package_flutter.sh`。将 `target/mobile/dist/chotu_tts/` 放入 Flutter 项目并配置本地路径依赖。压缩包为 `target/mobile/dist/chotu_tts.zip`。详见 [Flutter 插件用法](../packages/chotu_tts/README.md)。
+
 ## 运行约定
 
 - 文静对应 `WENJING` / `ChotuVoiceWenjing`，哲远对应 `ZHEYUAN` / `ChotuVoiceZheyuan`。向合成接口至少提供 WAV 路径、PCM 回调中的一种。PCM 回调返回 false 可取消本次合成。
