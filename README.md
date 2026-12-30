@@ -39,6 +39,8 @@ chotu-tts-rs/
 
 ## Quick Start
 
+For offline Android and iOS builds, see [Mobile SDKs](./mobile/README.md).
+
 ### 1. Browser TypeScript SDK (`chotu-tts-web`)
 
 ```bash

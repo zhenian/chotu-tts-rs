@@ -1,0 +1,20 @@
+[workspace]
+
+[package]
+name = "chotu-tts-mobile"
+version = "0.1.2"
+edition = "2024"
+rust-version = "1.88"
+license-file = "../LICENSE"
+publish = false
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+chotu-tts-core = { path = "../crates/chotu-tts-core" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

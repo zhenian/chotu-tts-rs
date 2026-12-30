@@ -39,6 +39,8 @@ chotu-tts-rs/
 
 ## 快速上手
 
+Android 和 iOS 离线合成请参阅[移动端 SDK 的构建、接入和验证](./mobile/README.md)。
+
 ### 1. 浏览器 TypeScript SDK（`chotu-tts-web`）
 
 ```bash

@@ -600,3 +600,6 @@ export class BilingualG2P {
     return { ipa, ids: out };
   }
 }
+
+// Reuse the Web pronunciation exceptions when compiling the offline mobile tables.
+export { TECH_IPA, EN_LETTERS, SPELL_ACRONYMS, ZH_WORD_TONE_FIX, NEUTRAL_SECOND, YI_KEEP_FIRST };

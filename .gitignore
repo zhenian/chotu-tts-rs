@@ -17,3 +17,5 @@ demo/models/*.onnx
 __pycache__/
 *.pyc
 .venv/
+
+/mobile/target/

@@ -1,0 +1,4 @@
+module ChotuTTS {
+    header "ChotuTTS.h"
+    export *
+}

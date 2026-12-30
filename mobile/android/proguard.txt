@@ -1,0 +1,5 @@
+-keep class com.chotu.tts.ChotuTts { native <methods>; }
+-keep interface com.chotu.tts.ChotuTts$PcmSink { *; }
+-keepclassmembers class * implements com.chotu.tts.ChotuTts$PcmSink {
+    public boolean onPcm(float[]);
+}
