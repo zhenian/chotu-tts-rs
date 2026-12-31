@@ -12,7 +12,7 @@ const out = process.argv[2];
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = path => readFileSync(join(root, path));
 const save = (path, data) => writeFileSync(join(out, path), data);
-const model = process.argv[3] ?? 'chotu_v0_3_stream_i8.ctts';
+const model = process.argv[3] ?? 'chotu_v0_3_stream_fp32.ctts';
 const weights = read('target/mobile/' + model);
 const digest = createHash('sha256').update(weights).digest('hex');
 assert(read('mobile/weights.sha256').toString().split(/\r?\n/).includes(digest + '  ' + model),

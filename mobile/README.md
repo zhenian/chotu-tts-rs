@@ -18,12 +18,9 @@ mobile/build.sh all
 mobile/build.sh flutter
 ```
 
-首次构建会按目标下载对应的 Chotu v0.3 权重。离线构建可将下表对应文件预置到 `target/mobile/`。构建前按 [SHA-256 清单](weights.sha256) 校验权重，编译表时再次校验权重与两份音色。每个架构只内嵌一份模型。
+Android、iOS 和 Flutter 都使用 [Chotu v0.3 FP32 权重](https://huggingface.co/mlpupil/chotu-v03-bilingual-ckpt/resolve/9ab7b113c027f58de18942243cb70edd2a2a634b/wasm/chotu_v0_3_stream_fp32.ctts)。首次构建会自动下载，离线构建可预置 `target/mobile/chotu_v0_3_stream_fp32.ctts`（3,414,672 字节）。构建前按 [SHA-256 清单](weights.sha256) 校验权重，编译表时再次校验权重与两份音色。打包时逐个架构比对内嵌模型，权重缺失、重复或不匹配时终止。
 
-| 构建命令 | 权重 | 字节数 |
-| --- | --- | ---: |
-| `prepare`、`android`、`ios`、`all` | [INT8](https://huggingface.co/mlpupil/chotu-v03-bilingual-ckpt/resolve/9ab7b113c027f58de18942243cb70edd2a2a634b/wasm/chotu_v0_3_stream_i8.ctts) · `chotu_v0_3_stream_i8.ctts` | 931,304 |
-| `flutter` | [FP32](https://huggingface.co/mlpupil/chotu-v03-bilingual-ckpt/resolve/9ab7b113c027f58de18942243cb70edd2a2a634b/wasm/chotu_v0_3_stream_fp32.ctts) · `chotu_v0_3_stream_fp32.ctts` | 3,414,672 |
+应用若缓存合成的音频，请在缓存键中包含模型版本和精度，以免升级后复用旧音频。
 
 构建产物位于 `target/mobile/dist/`。
 
@@ -98,8 +95,7 @@ MINIFY=1 mobile/tests/smoke.sh android
 mobile/tests/smoke.sh ios
 SIMULATOR_ARCH=x86_64 mobile/tests/smoke.sh ios
 
-# 在 mobile/build.sh flutter 之后验证 Flutter 专用 FP32 产物
-(cd mobile && cargo test --release --locked --features fp32)
+# 在 mobile/build.sh flutter 之后验证 Flutter 专用产物
 node mobile/tests/flutter_model.mjs
 mobile/tests/smoke.sh android flutter
 mobile/tests/smoke.sh ios flutter

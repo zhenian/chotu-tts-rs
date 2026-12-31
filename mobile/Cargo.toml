@@ -12,6 +12,7 @@ publish = false
 crate-type = ["staticlib", "rlib"]
 
 [features]
+default = ["fp32"]
 fp32 = []
 
 [dependencies]
