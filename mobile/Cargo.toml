@@ -11,6 +11,9 @@ publish = false
 [lib]
 crate-type = ["staticlib", "rlib"]
 
+[features]
+fp32 = []
+
 [dependencies]
 chotu-tts-core = { path = "../crates/chotu-tts-core" }
 

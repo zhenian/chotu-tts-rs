@@ -12,11 +12,18 @@ rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
 mobile/build.sh prepare
 mobile/build.sh android
 mobile/build.sh ios
-# 或一次生成全部产物
+# 或一次生成独立的 Android 和 iOS SDK
 mobile/build.sh all
+# 构建 Flutter 专用 FP32 插件
+mobile/build.sh flutter
 ```
 
-首次准备会下载 [Chotu v0.3 INT8 权重](https://huggingface.co/mlpupil/chotu-v03-bilingual-ckpt/resolve/9ab7b113c027f58de18942243cb70edd2a2a634b/wasm/chotu_v0_3_stream_i8.ctts)。离线构建可预置 `target/mobile/chotu_v0_3_stream_i8.ctts`，长度 931304 字节，SHA-256 为 `b4e98ffa283160fdc45fab072484fb5485bd608b9498f125925e5e2d35f99191`。构建前校验权重，编译表时再次校验权重与两份音色。校验失败时使用对应版本的正确文件重新构建。
+首次构建会按目标下载对应的 Chotu v0.3 权重。离线构建可将下表对应文件预置到 `target/mobile/`。构建前按 [SHA-256 清单](weights.sha256) 校验权重，编译表时再次校验权重与两份音色。每个架构只内嵌一份模型。
+
+| 构建命令 | 权重 | 字节数 |
+| --- | --- | ---: |
+| `prepare`、`android`、`ios`、`all` | [INT8](https://huggingface.co/mlpupil/chotu-v03-bilingual-ckpt/resolve/9ab7b113c027f58de18942243cb70edd2a2a634b/wasm/chotu_v0_3_stream_i8.ctts) · `chotu_v0_3_stream_i8.ctts` | 931,304 |
+| `flutter` | [FP32](https://huggingface.co/mlpupil/chotu-v03-bilingual-ckpt/resolve/9ab7b113c027f58de18942243cb70edd2a2a634b/wasm/chotu_v0_3_stream_fp32.ctts) · `chotu_v0_3_stream_fp32.ctts` | 3,414,672 |
 
 构建产物位于 `target/mobile/dist/`。
 
@@ -70,7 +77,7 @@ NSURL *output = [cacheDir URLByAppendingPathComponent:@"paragraph.wav"];
 
 ## Flutter
 
-执行 `mobile/build.sh flutter` 构建双端库并组装 Flutter 插件。已有原生构建产物时可单独运行 `mobile/package_flutter.sh`。将 `target/mobile/dist/chotu_tts/` 放入 Flutter 项目并配置本地路径依赖。压缩包为 `target/mobile/dist/chotu_tts.zip`。详见 [Flutter 插件用法](../packages/chotu_tts/README.md)。
+执行 `mobile/build.sh flutter` 在 `target/mobile/flutter-native/` 构建双端 FP32 库并组装 Flutter 插件。可运行 `mobile/package_flutter.sh` 复用这个目录中的库。打包时逐个检查 Android 和 iOS 库内嵌的权重，发现混用或缺失时终止。将 `target/mobile/dist/chotu_tts/` 放入 Flutter 项目并配置本地路径依赖。压缩包为 `target/mobile/dist/chotu_tts.zip`。详见 [Flutter 插件用法](../packages/chotu_tts/README.md)。
 
 ## 运行约定
 
@@ -90,6 +97,12 @@ mobile/tests/smoke.sh android
 MINIFY=1 mobile/tests/smoke.sh android
 mobile/tests/smoke.sh ios
 SIMULATOR_ARCH=x86_64 mobile/tests/smoke.sh ios
+
+# 在 mobile/build.sh flutter 之后验证 Flutter 专用 FP32 产物
+(cd mobile && cargo test --release --locked --features fp32)
+node mobile/tests/flutter_model.mjs
+mobile/tests/smoke.sh android flutter
+mobile/tests/smoke.sh ios flutter
 ```
 
 Web 测试需要先安装该包的开发依赖和 Bun。Android 冒烟测试使用 SDK 36 的 D8，在已授权的 ADB 测试机上直接运行 AAR 中的 Java 类及原生库。设备提供 32 位运行环境时才执行 32 位测试。iOS 冒烟测试分别链接真机和模拟器，运行已启动模拟器上的测试程序，可设置 `SIMULATOR_ID`。x86_64 模拟器需要对应运行环境。

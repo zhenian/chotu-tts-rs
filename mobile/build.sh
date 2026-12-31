@@ -15,14 +15,24 @@ done
 export CARGO_ENCODED_RUSTFLAGS
 out="$src/../target/mobile"
 dist="$out/dist"
+variant=i8
+cargo_args=(build --locked --release)
+if [[ ${1:-all} == flutter ]]; then
+    # Keep Flutter's FP32 inputs separate from standalone native SDK releases.
+    variant=fp32
+    dist="$out/flutter-native"
+    cargo_args+=(--features fp32)
+fi
 mkdir -p "$dist"
 work=$(mktemp -d "$out/build.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 
 prepare() {
-    local file=chotu_v0_3_stream_i8.ctts
+    local file="chotu_v0_3_stream_$variant.ctts"
     local rev=9ab7b113c027f58de18942243cb70edd2a2a634b
-    local sha=b4e98ffa283160fdc45fab072484fb5485bd608b9498f125925e5e2d35f99191
+    local sha
+    sha=$(awk -v file="$file" '$2 == file {print $1}' weights.sha256)
+    [[ ${#sha} == 64 ]] || { echo "Missing checksum for $file" >&2; exit 1; }
     if [[ ! -f "$out/$file" ]]; then
         curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 \
             "https://huggingface.co/mlpupil/chotu-v03-bilingual-ckpt/resolve/$rev/wasm/$file" -o "$work/$file"
@@ -38,7 +48,7 @@ android_lib() {
     local tool="$ndk/toolchains/llvm/prebuilt/$(uname -s | tr '[:upper:]' '[:lower:]')-x86_64/bin"
     export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$tool/aarch64-linux-android24-clang"
     export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$tool/armv7a-linux-androideabi24-clang"
-    cargo build --locked --release --target aarch64-linux-android --target armv7-linux-androideabi
+    cargo "${cargo_args[@]}" --target aarch64-linux-android --target armv7-linux-androideabi
     local aar="$work/aar"
     mkdir -p "$aar/jni" "$work/classes"
     for arch in aarch64-linux-android armv7-linux-androideabi; do
@@ -67,7 +77,7 @@ android_lib() {
 
 ios_lib() {
     export IPHONEOS_DEPLOYMENT_TARGET=15.0
-    cargo build --locked --release --target aarch64-apple-ios --target aarch64-apple-ios-sim --target x86_64-apple-ios
+    cargo "${cargo_args[@]}" --target aarch64-apple-ios --target aarch64-apple-ios-sim --target x86_64-apple-ios
     mkdir -p "$work/headers"
     cp ios/{ChotuTTS.h,module.modulemap} "$work/headers/"
     for arch in aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios; do

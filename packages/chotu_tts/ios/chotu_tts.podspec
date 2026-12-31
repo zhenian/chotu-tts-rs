@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name = 'chotu_tts'
-  s.version = '0.1.2'
+  s.version = '0.1.3'
   s.summary = 'Offline speech synthesis and playback for Flutter.'
   s.homepage = 'https://github.com/tyrchen/chotu-tts-rs'
   s.license = { :type => 'MITNC-1.0', :file => 'ChotuTTS-NOTICES.txt' }

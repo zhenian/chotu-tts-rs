@@ -2,7 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 out="$(cd ../../target/mobile && pwd)"
-dist="$out/dist"
+case "${2:-}" in
+    "") dist="$out/dist" ;;
+    flutter) dist="$out/flutter-native" ;;
+    *) echo 'usage: smoke.sh android|ios [flutter]' >&2; exit 2 ;;
+esac
 work=$(mktemp -d "$out/test.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 
@@ -49,6 +53,6 @@ elif [[ $1 == ios ]]; then
     done
     xcrun simctl spawn "${SIMULATOR_ID:-booted}" "$work/iphonesimulator"
 else
-    echo 'usage: smoke.sh android|ios' >&2
+    echo 'usage: smoke.sh android|ios [flutter]' >&2
     exit 2
 fi

@@ -1,10 +1,10 @@
 # Chotu TTS for Flutter
 
-Offline Chinese and English speech synthesis, with two bundled voices. The Android plugin targets API 24+ on arm64-v8a and armeabi-v7a. The iOS plugin uses CocoaPods and supports iOS 15+ on device and simulator.
+Offline Chinese and English speech synthesis, with two bundled voices. Both platforms embed the Chotu v0.3 FP32 model (`chotu_v0_3_stream_fp32.ctts`, 3,414,672 bytes). The Android plugin targets API 24+ on arm64-v8a and armeabi-v7a. The iOS plugin uses CocoaPods and supports iOS 15+ on device and simulator.
 
 ## Install
 
-Use the assembled directory from `target/mobile/dist/chotu_tts/`. The source template alone does not contain native binaries. From the Rust repository, run `mobile/build.sh flutter` to build both platforms, or `mobile/package_flutter.sh` if the AAR and XCFramework are already built. Copy the assembled directory into your app and add a path dependency.
+Use the assembled directory from `target/mobile/dist/chotu_tts/`. The source template alone does not contain native binaries. From the Rust repository, run `mobile/build.sh flutter` to build both platforms. To repackage the FP32 libraries already in `target/mobile/flutter-native/`, run `mobile/package_flutter.sh`. Packaging checks the embedded weights in every supported architecture. Copy the assembled directory into your app and add a path dependency.
 
 ```yaml
 dependencies:

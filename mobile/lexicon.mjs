@@ -12,9 +12,11 @@ const out = process.argv[2];
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = path => readFileSync(join(root, path));
 const save = (path, data) => writeFileSync(join(out, path), data);
-const weights = read('target/mobile/chotu_v0_3_stream_i8.ctts');
-assert.equal(createHash('sha256').update(weights).digest('hex'),
-  'b4e98ffa283160fdc45fab072484fb5485bd608b9498f125925e5e2d35f99191', 'invalid INT8 weights');
+const model = process.argv[3] ?? 'chotu_v0_3_stream_i8.ctts';
+const weights = read('target/mobile/' + model);
+const digest = createHash('sha256').update(weights).digest('hex');
+assert(read('mobile/weights.sha256').toString().split(/\r?\n/).includes(digest + '  ' + model),
+  'invalid weights: ' + model);
 save('model.ctts', weights);
 const voices = {
   zf_wenjing: '01d4e821ebf3363b0b85cdc13674dd7e51fca751d09a22b727217d197b87c5a6',
